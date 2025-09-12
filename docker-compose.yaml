@@ -1,0 +1,13 @@
+services:
+  nginx:
+    restart: always
+    image: my-nginx-fancyindex:1.29.0
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - /data/myweb/sslkey:/etc/nginx/sslkey
+      - /data/myweb/conf.d:/etc/nginx/conf.d
+      - /data/myweb/log:/var/log/nginx
+      - /data/myweb/www:/var/www
+      - /data/download:/data/download
