@@ -1,0 +1,20 @@
+
+# Xianghy defined aliases and functions
+export TERM=linux
+alias dff='df -Th'
+alias du='du -h'
+alias cp='cp -ia'
+alias cq='shutdown -r now'
+alias cip='curl -s icanhazip.com'
+alias freem='free -m'
+alias grep='grep --color=auto'
+alias gj='shutdown -h now'
+alias ls='ls -h --color=auto'
+alias ll='ls -lh --color=auto'
+alias mv='mv -i'
+alias rm='rm -i'
+alias sroot='su - root'
+alias sudo='sudo -E'
+alias useradd='useradd -m'
+alias vi='vim'
+alias watch='watch --color'

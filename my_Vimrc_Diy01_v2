@@ -1,0 +1,193 @@
+" ============================================================
+" .vimrc - Optimized
+" Original: 2025-03-09 v2
+" Optimized: 2026-06-20
+" Author: xhy
+" ============================================================
+
+"============== 基础配置 ==============
+set nocompatible              " 关闭 vi 兼容模式
+syntax on                     " 语法高亮
+filetype plugin indent on     " 文件类型检测 + 插件 + 缩进
+
+" 禁用声音（三件套彻底静音）
+set noerrorbells
+set visualbell
+set t_vb=
+
+"============== 显示配置 ==============
+set shortmess+=atI            " 不显示欢迎界面（+= 而非 = 避免覆盖默认值）
+set nu                        " 行号
+set ruler                     " 状态栏标尺
+set cursorline                " 高亮当前行
+set showmode                  " 显示当前模式（-- INSERT --）
+set showcmd                   " 显示正在输入的命令
+set cmdheight=1               " 命令行高度
+
+" 不可见字符显示（行尾空格、Tab）
+set list
+set listchars=tab:»·,trail:·,extends:»,precedes:«
+
+"============== 编码配置 ==============
+set encoding=utf-8
+set fileencodings=utf-8,ucs-bom,gb18030,cp936,shift-jis,default
+set termencoding=utf-8
+
+"============== 缩进与空格 ==============
+set tabstop=4                 " Tab 显示宽度
+set softtabstop=4             " 编辑时 Tab 转为 4 空格
+set shiftwidth=4              " 自动缩进 4 空格
+set expandtab                 " Tab → 空格
+set autoindent                " 换行保持缩进
+set smartindent               " 智能缩进（大括号等）
+
+" 文件类型特殊缩进
+autocmd FileType yaml,yaml.ansible setlocal ts=2 sw=2 sts=2 et
+autocmd FileType html,css,javascript,json setlocal ts=2 sw=2 sts=2 et
+autocmd FileType markdown setlocal ts=2 sw=2 sts=2 et
+autocmd FileType go setlocal noet ts=4 sw=4 sts=4      " Go 官方用 Tab
+
+"============== 搜索配置 ==============
+set showmatch                 " 括号匹配高亮
+set hlsearch                  " 高亮搜索结果
+set incsearch                 " 增量搜索
+set ignorecase                " 搜索忽略大小写
+set smartcase                 " 有大写时自动区分大小写
+
+"============== 缓存与备份 ==============
+set nowritebackup
+set nobackup
+set noswapfile
+set history=1000
+
+" 持久化撤销（关闭文件后还能 Ctrl+u）
+if has('persistent_undo')
+  let undodir = expand('~/.vim/undo')
+  if !isdirectory(undodir)
+    call mkdir(undodir, 'p', 0700)
+  endif
+  let &undodir = undodir
+  set undofile
+endif
+
+"============== 交互增强 ==============
+set mouse=a                   " 鼠标支持（终端内点击定位）
+set scrolloff=3               " 光标距离屏幕边缘保留 3 行
+set sidescrolloff=5           " 水平滚动保留 5 列
+set wrap                      " 长行自动折行
+set linebreak                 " 在单词边界折行（不打断单词）
+set hidden                    " 切换 buffer 不强制保存
+set splitright                " 竖分屏在右边
+set splitbelow                " 横分屏在下边
+set wildmenu                  " 命令模式 Tab 补全菜单
+set wildmode=longest:full,full
+
+" 时间优化（减少 esc 延迟、加快 tty 响应）
+set timeoutlen=500            " 按键序列等待时间
+set ttimeoutlen=10            " 终端按键码等待时间
+set updatetime=300            " 更快的 swap 写入和 CursorHold 触发
+
+"============== 剪贴板 ==============
+if has('unnamedplus')
+  set clipboard^=unnamed,unnamedplus  " 系统剪贴板同步
+elseif has('clipboard')
+  set clipboard^=unnamed
+endif
+
+"============== 粘贴模式 ==============
+set pastetoggle=<F9>          " F9 切换粘贴模式
+
+"============== Leader 键与快捷键 ==============
+let mapleader = " "           " 空格作为 leader 键
+
+" 快速保存
+nnoremap <Leader>w :w<CR>
+" 快速退出
+nnoremap <Leader>q :q<CR>
+" 关闭高亮
+nnoremap <Leader>h :nohlsearch<CR>
+" 行号切换
+nnoremap <Leader>n :set nu! nu?<CR>
+" 粘贴模式切换
+nnoremap <Leader>p :set paste! paste?<CR>
+" 分屏导航（Ctrl+hjkl）
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+" 快速移动行
+nnoremap <A-j> :m .+1<CR>==
+nnoremap <A-k> :m .-2<CR>==
+vnoremap <A-j> :m '>+1<CR>gv=gv
+vnoremap <A-k> :m '<-2<CR>gv=gv
+
+"============== 自动命令 ==============
+" 修改 .vimrc 后自动加载
+autocmd BufWritePost ~/.vimrc source %
+
+" 回到上次编辑位置
+autocmd BufReadPost *
+  \ if line("'\"") > 1 && line("'\"") <= line("$") |
+  \   execute "normal! g'\"" |
+  \ endif
+
+" 插入模式时高亮当前行，普通模式恢复
+autocmd InsertEnter * set cursorline
+autocmd InsertLeave * set nocursorline
+
+" 自动删除行尾空格（保存时）
+autocmd BufWritePre * call StripTrailingWhitespace()
+function! StripTrailingWhitespace()
+  let l:save = winsaveview()
+  %s/\s\+$//e
+  call winrestview(l:save)
+endfunction
+
+"============== 模板系统 ==============
+let g:author_name = "xhy"
+
+autocmd BufNewFile *.sh,*.pl,*.py call SetTitle()
+autocmd BufWritePre *.sh,*.pl,*.py call ModifyTitle()
+
+function! SetTitle()
+  " 只在空文件时插入模板
+  if line('$') > 1 || getline(1) != ''
+    return
+  endif
+
+  " Shebang
+  if expand('%:e') == 'sh'
+    call setline(1, '#!/bin/bash')
+  elseif expand('%:e') == 'pl'
+    call setline(1, '#!/usr/bin/env perl')
+  elseif expand('%:e') == 'py'
+    call setline(1, '#!/usr/bin/env python3')
+  endif
+
+  let l:header = [
+    \ '#***************************************************************#',
+    \ '# ScriptName: ' . expand('%:t'),
+    \ '# Author: ' . g:author_name,
+    \ '# Create Date: ' . strftime('%F %R'),
+    \ '# Modify Author: ' . g:author_name,
+    \ '# Modify Date: ' . strftime('%F %R'),
+    \ '# Version: v1',
+    \ '#***************************************************************#',
+    \ ''
+    \ ]
+  call append(1, l:header)
+  " 光标跳到文件末尾并进入插入模式
+  execute 'normal! G'
+  startinsert!
+endfunction
+
+function! ModifyTitle()
+  " 仅对无扩展名的空缓冲区跳过
+  if expand('%') == ''
+    return
+  endif
+  if getline(6) =~ '^# Modify Author:'
+    call setline(6, '# Modify Author: ' . g:author_name)
+    call setline(7, '# Modify Date: ' . strftime('%F %R'))
+  endif
+endfunction

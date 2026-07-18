@@ -1,7 +1,7 @@
 services:
   nginx:
     restart: always
-    image: my-nginx-fancyindex:1.29.0
+    image: registry.cn-hangzhou.aliyuncs.com/xhyimages/xhynginx:1.31.3-fancyindex
     ports:
       - 80:80
       - 443:443

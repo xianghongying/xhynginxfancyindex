@@ -1,5 +1,3 @@
-[toc]
-
 ## 插件介绍
 ### fancyindex插件
 该插件是一个可以做Nginx目录美化的插件，且已得到官方支持。
@@ -16,13 +14,13 @@ root@nginx:~# tar -Jxvf ngx-fancyindex-0.5.2.tar.xz
 将Nginx以编译的方式进行安装，并将fancyindex模块编译进去即可。
 
 ```shell
-root@nginx:~# https://nginx.org/download/nginx-1.29.1.tar.gz
-root@nginx:~# tar -zxvf nginx-1.29.1.tar.gz
-root@nginx:~# mv ngx-fancyindex-0.5.2 nginx-1.29.1/ngx-fancyindex
+root@nginx:~# https://nginx.org/download/nginx-1.31.3.tar.gz
+root@nginx:~# tar -zxvf nginx-1.31.3.tar.gz
+root@nginx:~# mv ngx-fancyindex-0.5.2 nginx-1.31.3/ngx-fancyindex
 
 root@nginx:~# apt install -y autoconf build-essential git libtool libpcre3 libssl-dev libpcre3-dev zlib1g-dev
 
-root@nginx:~# cd nginx-1.29.1
+root@nginx:~# cd nginx-1.31.3
 ./configure \
     --prefix=/usr/local/nginx \
     --sbin-path=/usr/local/sbin/nginx \
@@ -175,10 +173,23 @@ root@nginx:~# systemctl restart nginx.service
 本实验基于flat-theme做了细节调整，调整了原主题的footer.html，调整后的效果参考：<a href="https://down.linuxsb.com/" target="_blank">ITer中国人下载站点</a>
 
 ### 容器化改造
-+ 镜像构建
+*   获取文件
 容器化改造需要基于Nginx源码进行重编译，重编译文件直接参考 dockerfile ,然后运行如下命令：
+
 ```shell
-docker build -t my-nginx-fancyindex:1.29.0 .
+git clone https://github.com/xianghongying/xhynginxfancyindex.git
+cd xhynginxfancyindex
+```
+
+*   构建镜像
+
+```shell
+docker buildx build \
+    --platform linux/amd64,linux/arm64 \
+    --cache-from=type=local,src=/root/.buildx-cache \
+    --cache-to=type=local,dest=/root/.buildx-cache,mode=max \
+    -t registry.cn-hangzhou.aliyuncs.com/xhyimages/xhynginx:1.31.3-fancyindex \
+    --push .
 ```
 
 + 容器部署
